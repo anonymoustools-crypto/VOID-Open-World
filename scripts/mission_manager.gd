@@ -4,8 +4,8 @@ signal mission_updated(title: String, progress: String)
 
 var objectives: Array[Vector3] = [
 	Vector3(24.0, 0.0, 0.0),
-	Vector3(0.0, 0.0, -28.0),
-	Vector3(-30.0, 0.0, 18.0)
+	Vector3(0.0, 0.0, -48.0),
+	Vector3(-48.0, 0.0, 48.0)
 ]
 var current_objective := 0
 var player: Node3D
