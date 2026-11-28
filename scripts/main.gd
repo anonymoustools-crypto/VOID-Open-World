@@ -126,8 +126,9 @@ func _spawn_traffic() -> void:
 		var vehicle := Node3D.new()
 		vehicle.set_script(VEHICLE_SCRIPT)
 		vehicle.name = "TrafficVehicle_%02d" % i
-		vehicle.set("route_radius", 22.0 + float(i) * 4.0)
-		vehicle.set("route_offset", float(i) * PI * 0.5)
+		vehicle.set("vertical_route", i >= 2)
+		vehicle.set("lane_offset", -3.0 if i % 2 == 0 else 3.0)
+		vehicle.set("start_offset", -55.0 + float(i % 2) * 55.0)
 		add_child(vehicle)
 
 func _spawn_mission() -> void:
