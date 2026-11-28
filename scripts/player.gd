@@ -9,6 +9,7 @@ var camera_pivot: Node3D
 var visual_root: Node3D
 
 func _ready() -> void:
+	_setup_input_map()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
 	capsule.height = 1.8
@@ -49,6 +50,23 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, MOVE_SPEED * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, MOVE_SPEED * 5.0 * delta)
 	move_and_slide()
+
+func _setup_input_map() -> void:
+	var bindings := {
+		"move_forward": [KEY_W, KEY_UP],
+		"move_back": [KEY_S, KEY_DOWN],
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"sprint": [KEY_SHIFT],
+		"jump": [KEY_SPACE]
+	}
+	for action in bindings:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for keycode in bindings[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = keycode
+			InputMap.action_add_event(action, event)
 
 func _build_human_visual() -> void:
 	visual_root = Node3D.new()
