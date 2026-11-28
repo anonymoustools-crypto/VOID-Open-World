@@ -4,6 +4,7 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 
 ## Current playable systems
 - Expanded coastal city map with a road grid, downtown blocks, beach, ocean, pier, service station, park, trees, and distant hills
+- Lightweight animated day/night lighting and sky colors
 - Low-cost GL Compatibility renderer, 960×540 internal resolution, 60 FPS cap, and real-time sun shadows disabled
 - Third-person human-shaped player with procedural walk/run/jump poses
 - Mobile touch movement, sprint, jump, camera swipe, and vehicle enter/exit button
@@ -13,11 +14,12 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 - Four visual traffic cars following road routes
 - Three separate drivable cars with basic acceleration, steering, reverse, and exit controls
 - Three named city-tour mission checkpoints and objective HUD
-- Top-down live minimap with player position marker
+- Top-down live minimap with player position and active mission markers
 - Optional low-graphics mode that hides pedestrian and traffic visuals and saves the setting
-- Title screen, pause menu, health display, save/load, and heal option
+- Title screen with controls guide, pause menu, health bar, save/load, and heal option
 - Save files preserve player position, health, and mission progress
-- GitHub Actions workflow added for headless Godot project validation
+- GitHub Actions workflow for headless Godot validation
+- Android arm64 debug export preset and automated APK build workflow
 
 ## Open the project
 1. Download the repository ZIP from GitHub and extract it.
