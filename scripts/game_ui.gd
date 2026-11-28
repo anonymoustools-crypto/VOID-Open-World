@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		if minimap_camera != null:
 			minimap_camera.global_position = player.global_position + Vector3(0.0, 95.0, 0.0)
-		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM")]
+		status_label.text = "VOID CITY | HP %d | %s%s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM"), " | LOW GFX" if low_graphics else ""]
 		_update_vehicle_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
