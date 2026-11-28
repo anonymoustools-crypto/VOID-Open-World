@@ -6,6 +6,7 @@ var direction := Vector3.ZERO
 var change_timer := 0.0
 
 func _ready() -> void:
+	add_to_group("optional_world_fx")
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.32
 	shape.height = 1.7
