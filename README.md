@@ -10,6 +10,7 @@ A mobile-first, low-poly 3D open-world prototype made with Godot 4.8 and GDScrip
 - Solid building and ground collisions
 - Five wandering pedestrian NPCs
 - Four simple traffic cars moving along city roads
+- Three player-drivable cars with enter/exit controls (E on keyboard or ENTER on touch UI)
 - Three sequential mission checkpoints with a HUD
 - Pause menu, health display, save/load, and heal option
 
@@ -20,4 +21,4 @@ A mobile-first, low-poly 3D open-world prototype made with Godot 4.8 and GDScrip
 4. Open the project and press Play.
 
 ## Development status
-This is still a prototype, not a finished GTA-scale game. Character, pedestrian, and vehicle visuals are procedural low-poly placeholders. Traffic is visual-only; entering and driving vehicles, richer missions, a proper main menu, audio, and Android APK export/testing are not finished. The project has not yet been runtime-tested on Android, and no APK is included.
+This is still a prototype, not a finished GTA-scale game. Character, pedestrian, and vehicle visuals are procedural low-poly placeholders. Traffic cars are visual-only; the separate parked cars can be driven. Richer missions, a full title screen, audio, and Android APK export/testing are not finished. The project has not yet been runtime-tested on Android, and no APK is included.
