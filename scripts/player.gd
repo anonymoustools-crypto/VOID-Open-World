@@ -217,6 +217,7 @@ func _build_touch_controls() -> void:
 	_add_button(layer, "▶", "move_right", Vector2(152, -118), false)
 	_add_button(layer, "RUN", "sprint", Vector2(-170, -118), true)
 	_add_button(layer, "JUMP", "jump", Vector2(-78, -118), true)
+	_add_button(layer, "ENTER", "interact", Vector2(-78, -190), true)
 
 func _add_button(layer: CanvasLayer, label: String, action: String, offset: Vector2, right_side: bool) -> void:
 	var button := Button.new()
