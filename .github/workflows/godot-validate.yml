@@ -1,0 +1,26 @@
+name: Godot project validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 RC1
+        run: |
+          curl -L --fail --retry 3 "https://downloads.godotengine.org/?flavor=rc1&platform=linux.64&slug=linux.x86_64.zip&version=4.8" -o godot.zip
+          unzip -q godot.zip -d godot
+          chmod +x godot/Godot_v4.8-rc1_linux.x86_64
+
+      - name: Parse project and GDScript
+        run: |
+          godot_bin="$GITHUB_WORKSPACE/godot/Godot_v4.8-rc1_linux.x86_64"
+          "$godot_bin" --headless --path "$GITHUB_WORKSPACE" --editor --quit --check-only
