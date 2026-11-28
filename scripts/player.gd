@@ -7,6 +7,7 @@ const GRAVITY := 18.0
 var health := 100.0
 var body_collision: CollisionShape3D
 var current_vehicle: Node3D
+var interact_button: Button
 
 var camera_pivot: Node3D
 var visual_root: Node3D
@@ -35,6 +36,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	animation_clock += delta
+	if interact_button != null:
+		interact_button.text = "EXIT" if is_instance_valid(current_vehicle) else "ENTER"
 	if is_instance_valid(current_vehicle):
 		if Input.is_action_just_pressed("interact"):
 			current_vehicle.call("exit_driver")
@@ -217,9 +220,9 @@ func _build_touch_controls() -> void:
 	_add_button(layer, "▶", "move_right", Vector2(152, -118), false)
 	_add_button(layer, "RUN", "sprint", Vector2(-170, -118), true)
 	_add_button(layer, "JUMP", "jump", Vector2(-78, -118), true)
-	_add_button(layer, "ENTER", "interact", Vector2(-78, -190), true)
+	interact_button = _add_button(layer, "ENTER", "interact", Vector2(-78, -190), true)
 
-func _add_button(layer: CanvasLayer, label: String, action: String, offset: Vector2, right_side: bool) -> void:
+func _add_button(layer: CanvasLayer, label: String, action: String, offset: Vector2, right_side: bool) -> Button:
 	var button := Button.new()
 	button.text = label
 	button.custom_minimum_size = Vector2(54, 54)
@@ -233,6 +236,7 @@ func _add_button(layer: CanvasLayer, label: String, action: String, offset: Vect
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+	return button
 
 
 func _add_limb_capsule(parent: Node3D, pos: Vector3, radius: float, height: float, material: Material) -> void:
