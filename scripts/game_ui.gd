@@ -236,7 +236,11 @@ func _save_game() -> void:
 		return
 	var mission := get_parent().get_node_or_null("MissionManager")
 	var mission_step := int(mission.get("current_objective")) if mission != null else 0
-	var data := {"player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "health": player.get("health"), "mission_step": mission_step}
+	var save_position := player.global_position
+	if is_instance_valid(player.get("current_vehicle")):
+		var vehicle: Node3D = player.get("current_vehicle")
+		save_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.2 + Vector3.UP * 0.2
+	var data := {"player_position": [save_position.x, save_position.y, save_position.z], "health": player.get("health"), "mission_step": mission_step}
 	var file := FileAccess.open("user://void_save.json", FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
