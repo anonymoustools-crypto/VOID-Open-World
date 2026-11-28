@@ -78,13 +78,20 @@ func _build_city() -> void:
 			if abs(x) <= 1 and abs(z) <= 1:
 				continue
 			var height := 5.0 + float(abs(x * 3 + z * 5) % 5) * 2.0
+			var building_body := StaticBody3D.new()
+			building_body.position = Vector3(float(x) * 18.0, height * 0.5, float(z) * 18.0)
 			var building := MeshInstance3D.new()
 			var building_mesh := BoxMesh.new()
 			building_mesh.size = Vector3(8.0, height, 8.0)
 			building.mesh = building_mesh
 			building.material_override = _mat(colors[abs(x + z) % colors.size()])
-			building.position = Vector3(float(x) * 18.0, height * 0.5, float(z) * 18.0)
-			add_child(building)
+			building_body.add_child(building)
+			var building_collision := CollisionShape3D.new()
+			var building_shape := BoxShape3D.new()
+			building_shape.size = Vector3(8.0, height, 8.0)
+			building_collision.shape = building_shape
+			building_body.add_child(building_collision)
+			add_child(building_body)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
