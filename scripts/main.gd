@@ -9,6 +9,7 @@ const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 func _ready() -> void:
 	_build_environment()
 	_build_city()
+	_build_street_lights()
 	_spawn_player()
 	_spawn_npcs()
 	_spawn_traffic()
@@ -214,3 +215,35 @@ func _spawn_game_ui() -> void:
 	game_ui.name = "GameUI"
 	add_child(game_ui)
 	game_ui.call("set_player", get_node("Player"))
+
+func _build_street_lights() -> void:
+	var pole_material := _mat(Color(0.16, 0.17, 0.18))
+	var lamp_material := StandardMaterial3D.new()
+	lamp_material.albedo_color = Color(1.0, 0.82, 0.48)
+	lamp_material.emission_enabled = true
+	lamp_material.emission = Color(0.8, 0.55, 0.22)
+	for lane in range(-3, 4):
+		for side in [-1.0, 1.0]:
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.10
+			pole_mesh.bottom_radius = 0.14
+			pole_mesh.height = 5.5
+			pole.mesh = pole_mesh
+			pole.position = Vector3(float(lane) * 48.0 + side * 9.0, 2.75, float(lane) * 24.0)
+			pole.material_override = pole_material
+			add_child(pole)
+			var arm := MeshInstance3D.new()
+			var arm_mesh := BoxMesh.new()
+			arm_mesh.size = Vector3(1.2, 0.12, 0.12)
+			arm.mesh = arm_mesh
+			arm.position = pole.position + Vector3(-side * 0.55, 2.55, 0.0)
+			arm.material_override = pole_material
+			add_child(arm)
+			var bulb := MeshInstance3D.new()
+			var bulb_mesh := SphereMesh.new()
+			bulb_mesh.radius = 0.22
+			bulb.mesh = bulb_mesh
+			bulb.position = arm.position + Vector3(-side * 0.55, -0.12, 0.0)
+			bulb.material_override = lamp_material
+			add_child(bulb)
