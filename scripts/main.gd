@@ -206,11 +206,11 @@ func _spawn_mission() -> void:
 	manager.set_script(MISSION_SCRIPT)
 	manager.name = "MissionManager"
 	add_child(manager)
-	manager.set_player(get_node("Player"))
+	manager.call("set_player", get_node("Player"))
 
 func _spawn_game_ui() -> void:
 	var game_ui := CanvasLayer.new()
 	game_ui.set_script(GAME_UI_SCRIPT)
 	game_ui.name = "GameUI"
 	add_child(game_ui)
-	game_ui.set_player(get_node("Player"))
+	game_ui.call("set_player", get_node("Player"))
