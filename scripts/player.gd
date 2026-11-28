@@ -12,6 +12,10 @@ var right_arm_pivot: Node3D
 var left_leg_pivot: Node3D
 var right_leg_pivot: Node3D
 var animation_clock := 0.0
+var camera_yaw := 0.0
+var camera_pitch := -0.18
+var touch_look_id := -1
+var jump_anim := 0.0
 
 func _ready() -> void:
 	_setup_input_map()
@@ -28,6 +32,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	animation_clock += delta
+	jump_anim = move_toward(jump_anim, 1.0 if not is_on_floor() else 0.0, delta * 4.0)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	elif Input.is_action_just_pressed("jump"):
@@ -114,7 +119,7 @@ func _build_human_visual() -> void:
 	_add_limb_box(right_leg_pivot, Vector3(0.0, -0.70, 0.08), Vector3(0.24, 0.13, 0.42), shoes)
 
 func _update_character_animation(is_moving: bool, speed: float, delta: float) -> void:
-	var blend := 1.0 if is_moving else 0.0
+	var blend := 1.0 if is_moving and is_on_floor() else 0.0
 	var swing_speed := 9.0 if speed >= RUN_SPEED else 6.0
 	var swing := sin(animation_clock * swing_speed) * 0.62 * blend
 	var arm_swing := swing * 0.8
@@ -123,6 +128,11 @@ func _update_character_animation(is_moving: bool, speed: float, delta: float) ->
 		right_leg_pivot.rotation.x = lerp_angle(right_leg_pivot.rotation.x, -swing, delta * 12.0)
 		left_arm_pivot.rotation.x = lerp_angle(left_arm_pivot.rotation.x, -arm_swing, delta * 12.0)
 		right_arm_pivot.rotation.x = lerp_angle(right_arm_pivot.rotation.x, arm_swing, delta * 12.0)
+		var jump_pose := -0.45 * jump_anim
+		left_leg_pivot.rotation.x = lerp_angle(left_leg_pivot.rotation.x, swing + jump_pose, delta * 10.0)
+		right_leg_pivot.rotation.x = lerp_angle(right_leg_pivot.rotation.x, -swing + jump_pose, delta * 10.0)
+		left_arm_pivot.rotation.x = lerp_angle(left_arm_pivot.rotation.x, -arm_swing - jump_anim * 0.9, delta * 10.0)
+		right_arm_pivot.rotation.x = lerp_angle(right_arm_pivot.rotation.x, arm_swing - jump_anim * 0.9, delta * 10.0)
 		if not is_moving:
 			visual_root.position.y = lerp(visual_root.position.y, 0.0, delta * 10.0)
 		else:
@@ -133,10 +143,25 @@ func _build_camera() -> void:
 	camera_pivot.position = Vector3(0.0, 1.55, 0.0)
 	add_child(camera_pivot)
 	var camera := Camera3D.new()
-	camera.position = Vector3(0.0, 2.2, 5.8)
-	camera.rotation_degrees.x = -12.0
+	camera.position = Vector3(0.0, 0.0, 5.8)
+	camera.rotation_degrees.x = 0.0
 	camera.current = true
 	camera_pivot.add_child(camera)
+	camera_pivot.rotation.y = camera_yaw
+	camera.rotation.x = camera_pitch
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
+			touch_look_id = event.index
+		elif not event.pressed and event.index == touch_look_id:
+			touch_look_id = -1
+	elif event is InputEventScreenDrag and event.index == touch_look_id:
+		camera_yaw -= event.relative.x * 0.005
+		camera_pitch = clamp(camera_pitch - event.relative.y * 0.003, -0.75, 0.25)
+		camera_pivot.rotation.y = camera_yaw
+		if camera_pivot.get_child_count() > 0:
+			camera_pivot.get_child(0).rotation.x = camera_pitch
 
 func _build_touch_controls() -> void:
 	var layer := CanvasLayer.new()
