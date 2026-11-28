@@ -4,7 +4,7 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 
 ## Current playable systems
 - Expanded coastal city map with a road grid, downtown blocks, beach, ocean, pier, service station, park, trees, and distant hills
-- Low-cost GL Compatibility renderer with real-time sun shadows disabled
+- Low-cost GL Compatibility renderer, 960×540 internal resolution, 60 FPS cap, and real-time sun shadows disabled
 - Third-person human-shaped player with procedural walk/run/jump poses
 - Mobile touch movement, sprint, jump, camera swipe, and vehicle enter/exit button
 - Keyboard controls: WASD/arrows to move, Shift to run, Space to jump, E to enter/exit cars
