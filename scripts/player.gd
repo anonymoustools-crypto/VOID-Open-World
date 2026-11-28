@@ -97,15 +97,15 @@ func enter_vehicle(vehicle: Node3D) -> void:
 	visual_root.visible = false
 	body_collision.set_deferred("disabled", true)
 	camera_pivot.reparent(vehicle, false)
-	camera_pivot.position = Vector3(0.0, 2.2, 6.5)
-	camera_pivot.rotation = Vector3(-0.12, camera_yaw, 0.0)
+	camera_pivot.position = Vector3(0.0, 2.4, 0.0)
+	camera_pivot.rotation = Vector3(0.0, camera_yaw, 0.0)
 
 func exit_vehicle(vehicle: Node3D) -> void:
 	global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.2 + Vector3.UP * 0.2
 	velocity = Vector3.ZERO
 	camera_pivot.reparent(self, false)
 	camera_pivot.position = Vector3(0.0, 1.55, 0.0)
-	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
+	camera_pivot.rotation = Vector3(0.0, camera_yaw, 0.0)
 	body_collision.set_deferred("disabled", false)
 	visual_root.visible = true
 	current_vehicle = null
