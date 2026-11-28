@@ -1,21 +1,23 @@
 # VOID Open World
 
-A mobile-first 3D open-world game project built with Godot 4.8 and GDScript.
+A mobile-first, low-poly 3D open-world prototype made with Godot 4.8 and GDScript.
 
-## Current build
-- Third-person human-shaped player with procedural walk/run and jump poses
-- Touch movement buttons, sprint, jump, and swipe camera look
-- Procedurally generated city blocks, roads, and solid building collisions
+## Included systems
+- Expanded coastal city map with a road grid, downtown blocks, beach, ocean, park, trees, and distant hills
+- Low-cost GL Compatibility renderer and disabled real-time sun shadows
+- Third-person human-shaped player with procedural walk/run/jump poses
+- Mobile touch movement, sprint, jump, and swipe camera look
+- Solid building and ground collisions
 - Five wandering pedestrian NPCs
-- Four simple traffic cars following city routes
-- Three sequential map objectives with a HUD and completion state
-- Godot GL Compatibility renderer for broader Android device support
+- Four simple traffic cars moving along city roads
+- Three sequential mission checkpoints with a HUD
+- Pause menu, health display, save/load, and heal option
 
 ## Open the project
-1. Download the repository ZIP from GitHub.
-2. Extract it on your device.
-3. Open Godot 4.8, choose **Import**, and select the folder containing `project.godot`.
+1. Download the repository ZIP from GitHub and extract it.
+2. Open Godot 4.8 and choose **Import**.
+3. Select the extracted folder containing `project.godot`.
 4. Open the project and press Play.
 
-## Important
-This is an actively developed prototype, not a finished commercial-scale open-world game. The character and vehicles are procedural placeholder models. It has not yet been runtime-tested on Android, and no APK is included yet. Next development work includes proper vehicle driving, richer character models/animations, more mission types, menus, save/load, and Android export testing.
+## Development status
+This is still a prototype, not a finished GTA-scale game. Character, pedestrian, and vehicle visuals are procedural low-poly placeholders. Traffic is visual-only; entering and driving vehicles, richer missions, a proper main menu, audio, and Android APK export/testing are not finished. The project has not yet been runtime-tested on Android, and no APK is included.
