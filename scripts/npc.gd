@@ -29,6 +29,11 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		rotation.y = atan2(direction.x, direction.z)
 	move_and_slide()
+	if get_slide_collision_count() > 0:
+		_pick_direction()
+	if abs(global_position.x) > 235.0 or abs(global_position.z) > 235.0:
+		direction = Vector3(-global_position.x, 0.0, -global_position.z).normalized()
+		change_timer = 1.0
 
 func _pick_direction() -> void:
 	var angle := randf_range(0.0, TAU)
