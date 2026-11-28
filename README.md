@@ -17,6 +17,7 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 - Optional low-graphics mode that hides pedestrian and traffic visuals and saves the setting
 - Title screen, pause menu, health display, save/load, and heal option
 - Save files preserve player position, health, and mission progress
+- GitHub Actions workflow added for headless Godot project validation
 
 ## Open the project
 1. Download the repository ZIP from GitHub and extract it.
@@ -25,4 +26,4 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 4. Open the project and press Play.
 
 ## Important development status
-This is still an early playable prototype, not a finished GTA-scale game. The player, NPCs, and cars use procedural low-poly placeholder models. The map is a compact generated city rather than a detailed GTA V-sized world. Traffic AI, advanced missions, combat, sound/music, polished character models and animations, and Android APK export/testing still need development. The project has not been runtime-tested on Android, and no APK is included yet.
+This is still an early playable prototype, not a finished GTA-scale game. The player, NPCs, and cars use procedural low-poly placeholder models. The map is a compact generated city rather than a detailed GTA V-sized world. Traffic AI, advanced missions, combat, sound/music, polished character models and animations, and Android APK export/testing still need development. The GitHub validation workflow has been added but has not yet reported a run. The project has not been runtime-tested on Android, and no APK is included yet.
