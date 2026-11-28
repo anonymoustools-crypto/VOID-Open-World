@@ -20,10 +20,10 @@ func _process(delta: float) -> void:
 func _update_position() -> void:
 	if vertical_route:
 		position = Vector3(lane_offset, 0.0, travel)
-		rotation.y = 0.0 if route_speed >= 0.0 else PI
+		rotation.y = PI if route_speed >= 0.0 else 0.0
 	else:
 		position = Vector3(travel, 0.0, lane_offset)
-		rotation.y = PI * 0.5 if route_speed >= 0.0 else -PI * 0.5
+		rotation.y = -PI * 0.5 if route_speed >= 0.0 else PI * 0.5
 
 func _build_vehicle() -> void:
 	var body := MeshInstance3D.new()
