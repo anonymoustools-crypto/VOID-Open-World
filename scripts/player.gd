@@ -5,6 +5,8 @@ const RUN_SPEED := 8.0
 const JUMP_VELOCITY := 5.2
 const GRAVITY := 18.0
 var health := 100.0
+var body_collision: CollisionShape3D
+var current_vehicle: Node3D
 
 var camera_pivot: Node3D
 var visual_root: Node3D
@@ -23,16 +25,25 @@ func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
 	capsule.height = 1.8
-	var collision := CollisionShape3D.new()
-	collision.shape = capsule
-	collision.position.y = 0.9
-	add_child(collision)
+	body_collision = CollisionShape3D.new()
+	body_collision.shape = capsule
+	body_collision.position.y = 0.9
+	add_child(body_collision)
 	_build_human_visual()
 	_build_camera()
 	_build_touch_controls()
 
 func _physics_process(delta: float) -> void:
 	animation_clock += delta
+	if is_instance_valid(current_vehicle):
+		if Input.is_action_just_pressed("interact"):
+			current_vehicle.call("exit_driver")
+			return
+		current_vehicle.call("drive", delta)
+		global_position = current_vehicle.global_position
+		return
+	if Input.is_action_just_pressed("interact"):
+		_try_enter_vehicle()
 	jump_anim = move_toward(jump_anim, 1.0 if not is_on_floor() else 0.0, delta * 4.0)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -64,6 +75,38 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_character_animation(input_vector.length() > 0.05, speed, delta)
 
+
+func _try_enter_vehicle() -> void:
+	var nearest: Node3D = null
+	var nearest_distance := 4.0
+	for candidate in get_tree().get_nodes_in_group("driveable_cars"):
+		if not is_instance_valid(candidate):
+			continue
+		var distance := global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	if nearest != null:
+		nearest.call("try_enter", self)
+
+func enter_vehicle(vehicle: Node3D) -> void:
+	current_vehicle = vehicle
+	visual_root.visible = false
+	body_collision.set_deferred("disabled", true)
+	camera_pivot.reparent(vehicle, false)
+	camera_pivot.position = Vector3(0.0, 2.2, 6.5)
+	camera_pivot.rotation = Vector3(-0.12, camera_yaw, 0.0)
+
+func exit_vehicle(vehicle: Node3D) -> void:
+	global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.2 + Vector3.UP * 0.2
+	velocity = Vector3.ZERO
+	camera_pivot.reparent(self, false)
+	camera_pivot.position = Vector3(0.0, 1.55, 0.0)
+	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
+	body_collision.set_deferred("disabled", false)
+	visual_root.visible = true
+	current_vehicle = null
+
 func _setup_input_map() -> void:
 	var bindings := {
 		"move_forward": [KEY_W, KEY_UP],
@@ -71,7 +114,8 @@ func _setup_input_map() -> void:
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
 		"sprint": [KEY_SHIFT],
-		"jump": [KEY_SPACE]
+		"jump": [KEY_SPACE],
+		"interact": [KEY_E]
 	}
 	for action in bindings:
 		if not InputMap.has_action(action):
