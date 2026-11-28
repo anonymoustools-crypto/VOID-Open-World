@@ -16,8 +16,8 @@ func _ready() -> void:
 func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = true
+	sun.light_energy = 1.0
+	sun.shadow_enabled = false
 	add_child(sun)
 
 	var world := WorldEnvironment.new()
@@ -26,72 +26,140 @@ func _build_environment() -> void:
 	environment.sky = Sky.new()
 	environment.sky.sky_material = ProceduralSkyMaterial.new()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.68, 0.78)
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_color = Color(0.58, 0.65, 0.72)
+	environment.ambient_light_energy = 0.8
 	world.environment = environment
 	add_child(world)
 
 	var ground := MeshInstance3D.new()
 	var ground_mesh := PlaneMesh.new()
-	ground_mesh.size = Vector2(180.0, 180.0)
+	ground_mesh.size = Vector2(520.0, 520.0)
 	ground.mesh = ground_mesh
-	ground.material_override = _mat(Color(0.24, 0.34, 0.27))
-	ground.position.y = -0.12
+	ground.material_override = _mat(Color(0.28, 0.38, 0.27))
+	ground.position = Vector3(0.0, -0.12, 0.0)
 	add_child(ground)
 
 	var floor_body := StaticBody3D.new()
 	floor_body.position.y = -0.2
 	var floor_collision := CollisionShape3D.new()
 	var floor_shape := BoxShape3D.new()
-	floor_shape.size = Vector3(180.0, 0.2, 180.0)
+	floor_shape.size = Vector3(520.0, 0.2, 520.0)
 	floor_collision.shape = floor_shape
 	floor_body.add_child(floor_collision)
 	add_child(floor_body)
 
+	# Ocean and sandy coastline on the east edge of the map.
+	var ocean := MeshInstance3D.new()
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(110.0, 520.0)
+	ocean.mesh = ocean_mesh
+	ocean.position = Vector3(260.0, -0.05, 0.0)
+	ocean.material_override = _mat(Color(0.10, 0.34, 0.48))
+	add_child(ocean)
+
+	var beach := MeshInstance3D.new()
+	var beach_mesh := BoxMesh.new()
+	beach_mesh.size = Vector3(18.0, 0.12, 520.0)
+	beach.mesh = beach_mesh
+	beach.position = Vector3(202.0, -0.02, 0.0)
+	beach.material_override = _mat(Color(0.72, 0.63, 0.43))
+	add_child(beach)
+
 func _build_city() -> void:
-	var road_mat := _mat(Color(0.075, 0.085, 0.10))
-	var road := MeshInstance3D.new()
-	var road_mesh := BoxMesh.new()
-	road_mesh.size = Vector3(180.0, 0.08, 13.0)
-	road.mesh = road_mesh
-	road.material_override = road_mat
-	road.position.y = -0.02
-	add_child(road)
+	var road_material := _mat(Color(0.075, 0.085, 0.095))
+	var sidewalk_material := _mat(Color(0.48, 0.48, 0.44))
+	# Wide avenues form a simple grid across the city.
+	for lane in range(-4, 5):
+		var road_position := float(lane) * 48.0
+		_add_road(Vector3(road_position, -0.025, 0.0), Vector3(11.0, 0.08, 420.0), road_material)
+		_add_road(Vector3(0.0, -0.02, road_position), Vector3(420.0, 0.08, 11.0), road_material)
+		_add_road(Vector3(road_position + 7.0, 0.005, 0.0), Vector3(2.0, 0.06, 420.0), sidewalk_material)
+		_add_road(Vector3(0.0, 0.005, road_position + 7.0), Vector3(420.0, 0.06, 2.0), sidewalk_material)
 
-	var cross_road := MeshInstance3D.new()
-	var cross_mesh := BoxMesh.new()
-	cross_mesh.size = Vector3(13.0, 0.085, 180.0)
-	cross_road.mesh = cross_mesh
-	cross_road.material_override = road_mat
-	cross_road.position.y = -0.015
-	add_child(cross_road)
-
-	var colors: Array[Color] = [
-		Color(0.48, 0.53, 0.59),
-		Color(0.62, 0.54, 0.43),
-		Color(0.38, 0.46, 0.52),
-		Color(0.66, 0.65, 0.59),
-		Color(0.42, 0.49, 0.43)
+	var building_colors: Array[Color] = [
+		Color(0.48, 0.53, 0.59), Color(0.62, 0.54, 0.43),
+		Color(0.38, 0.46, 0.52), Color(0.66, 0.65, 0.59),
+		Color(0.42, 0.49, 0.43), Color(0.56, 0.48, 0.43)
 	]
-	for x in range(-3, 4):
-		for z in range(-3, 4):
+	# Low-poly downtown blocks; the center remains open for the starting plaza.
+	for x in range(-4, 5):
+		for z in range(-4, 5):
 			if abs(x) <= 1 and abs(z) <= 1:
 				continue
-			var height := 5.0 + float(abs(x * 3 + z * 5) % 5) * 2.0
-			var building_body := StaticBody3D.new()
-			building_body.position = Vector3(float(x) * 18.0, height * 0.5, float(z) * 18.0)
-			var building := MeshInstance3D.new()
-			var building_mesh := BoxMesh.new()
-			building_mesh.size = Vector3(8.0, height, 8.0)
-			building.mesh = building_mesh
-			building.material_override = _mat(colors[abs(x + z) % colors.size()])
-			building_body.add_child(building)
-			var building_collision := CollisionShape3D.new()
-			var building_shape := BoxShape3D.new()
-			building_shape.size = Vector3(8.0, height, 8.0)
-			building_collision.shape = building_shape
-			building_body.add_child(building_collision)
-			add_child(building_body)
+			var base := Vector3(float(x) * 48.0 + 24.0, 0.0, float(z) * 48.0 + 24.0)
+			var height := 10.0 + float(abs(x * 7 + z * 11) % 6) * 5.0
+			if abs(x) <= 1:
+				height *= 1.5
+			_add_building(base, Vector3(22.0, height, 22.0), building_colors[abs(x * 3 + z) % building_colors.size()])
+			# A smaller second structure makes suburban blocks less repetitive.
+			if (x + z) % 2 == 0:
+				var second := base + Vector3(-13.0, 0.0, -12.0)
+				var second_height := 5.0 + float(abs(x * 5 - z * 3) % 4) * 2.0
+				_add_building(second, Vector3(7.0, second_height, 8.0), building_colors[abs(x + z + 2) % building_colors.size()])
+
+	# A small green park in the southern district.
+	var park := MeshInstance3D.new()
+	var park_mesh := BoxMesh.new()
+	park_mesh.size = Vector3(34.0, 0.12, 34.0)
+	park.mesh = park_mesh
+	park.position = Vector3(-72.0, 0.0, 120.0)
+	park.material_override = _mat(Color(0.18, 0.34, 0.19))
+	add_child(park)
+	for i in range(8):
+		var tree := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.25
+		trunk_mesh.bottom_radius = 0.35
+		trunk_mesh.height = 2.2
+		tree.mesh = trunk_mesh
+		tree.position = Vector3(-84.0 + float(i % 4) * 8.0, 1.1, 108.0 + float(i / 4) * 12.0)
+		tree.material_override = _mat(Color(0.30, 0.20, 0.12))
+		add_child(tree)
+		var crown := MeshInstance3D.new()
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = 2.0
+		crown.mesh = crown_mesh
+		crown.position = tree.position + Vector3(0.0, 2.0, 0.0)
+		crown.material_override = _mat(Color(0.16, 0.32, 0.17))
+		add_child(crown)
+
+	# Distant low-poly hills to frame the western edge.
+	for i in range(9):
+		var hill := MeshInstance3D.new()
+		var hill_mesh := SphereMesh.new()
+		hill_mesh.radius = 1.0
+		hill.mesh = hill_mesh
+		hill.scale = Vector3(22.0 + float(i % 3) * 8.0, 12.0 + float(i % 4) * 4.0, 34.0)
+		hill.position = Vector3(-235.0, 4.0, -180.0 + float(i) * 45.0)
+		hill.material_override = _mat(Color(0.24, 0.34, 0.25))
+		add_child(hill)
+
+func _add_road(pos: Vector3, size: Vector3, material: Material) -> void:
+	var road := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	road.mesh = mesh
+	road.position = pos
+	road.material_override = material
+	add_child(road)
+
+func _add_building(pos: Vector3, size: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos + Vector3(0.0, size.y * 0.5, 0.0)
+	var building := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	building.mesh = mesh
+	var material := _mat(color)
+	building.material_override = material
+	body.add_child(building)
+
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
