@@ -7,6 +7,11 @@ const GRAVITY := 18.0
 
 var camera_pivot: Node3D
 var visual_root: Node3D
+var left_arm_pivot: Node3D
+var right_arm_pivot: Node3D
+var left_leg_pivot: Node3D
+var right_leg_pivot: Node3D
+var animation_clock := 0.0
 
 func _ready() -> void:
 	_setup_input_map()
@@ -22,6 +27,7 @@ func _ready() -> void:
 	_build_touch_controls()
 
 func _physics_process(delta: float) -> void:
+	animation_clock += delta
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	elif Input.is_action_just_pressed("jump"):
@@ -50,6 +56,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, MOVE_SPEED * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, MOVE_SPEED * 5.0 * delta)
 	move_and_slide()
+	_update_character_animation(input_vector.length() > 0.05, speed, delta)
 
 func _setup_input_map() -> void:
 	var bindings := {
@@ -75,16 +82,51 @@ func _build_human_visual() -> void:
 	var shirt := _mat(Color(0.12, 0.18, 0.25))
 	var pants := _mat(Color(0.10, 0.12, 0.16))
 	var shoes := _mat(Color(0.035, 0.04, 0.05))
+
+	# Body and head
 	_add_capsule(Vector3(0.0, 1.18, 0.0), 0.31, 0.72, shirt)
 	_add_sphere(Vector3(0.0, 1.78, 0.0), Vector3(0.22, 0.25, 0.22), skin)
-	_add_capsule(Vector3(-0.19, 0.58, 0.0), 0.13, 0.66, pants)
-	_add_capsule(Vector3(0.19, 0.58, 0.0), 0.13, 0.66, pants)
-	_add_box(Vector3(-0.19, 0.13, 0.08), Vector3(0.24, 0.13, 0.42), shoes)
-	_add_box(Vector3(0.19, 0.13, 0.08), Vector3(0.24, 0.13, 0.42), shoes)
-	_add_capsule(Vector3(-0.39, 1.2, 0.0), 0.105, 0.62, shirt)
-	_add_capsule(Vector3(0.39, 1.2, 0.0), 0.105, 0.62, shirt)
-	_add_sphere(Vector3(-0.39, 0.86, 0.0), Vector3(0.11, 0.12, 0.11), skin)
-	_add_sphere(Vector3(0.39, 0.86, 0.0), Vector3(0.11, 0.12, 0.11), skin)
+
+	# Pivoted arms: pivots let the animation swing the whole limb
+	left_arm_pivot = Node3D.new()
+	left_arm_pivot.position = Vector3(-0.36, 1.48, 0.0)
+	visual_root.add_child(left_arm_pivot)
+	_add_limb_capsule(left_arm_pivot, Vector3(0.0, -0.29, 0.0), 0.105, 0.62, shirt)
+	_add_limb_sphere(left_arm_pivot, Vector3(0.0, -0.62, 0.0), Vector3(0.11, 0.12, 0.11), skin)
+
+	right_arm_pivot = Node3D.new()
+	right_arm_pivot.position = Vector3(0.36, 1.48, 0.0)
+	visual_root.add_child(right_arm_pivot)
+	_add_limb_capsule(right_arm_pivot, Vector3(0.0, -0.29, 0.0), 0.105, 0.62, shirt)
+	_add_limb_sphere(right_arm_pivot, Vector3(0.0, -0.62, 0.0), Vector3(0.11, 0.12, 0.11), skin)
+
+	# Pivoted legs
+	left_leg_pivot = Node3D.new()
+	left_leg_pivot.position = Vector3(-0.19, 0.88, 0.0)
+	visual_root.add_child(left_leg_pivot)
+	_add_limb_capsule(left_leg_pivot, Vector3(0.0, -0.30, 0.0), 0.13, 0.66, pants)
+	_add_limb_box(left_leg_pivot, Vector3(0.0, -0.70, 0.08), Vector3(0.24, 0.13, 0.42), shoes)
+
+	right_leg_pivot = Node3D.new()
+	right_leg_pivot.position = Vector3(0.19, 0.88, 0.0)
+	visual_root.add_child(right_leg_pivot)
+	_add_limb_capsule(right_leg_pivot, Vector3(0.0, -0.30, 0.0), 0.13, 0.66, pants)
+	_add_limb_box(right_leg_pivot, Vector3(0.0, -0.70, 0.08), Vector3(0.24, 0.13, 0.42), shoes)
+
+func _update_character_animation(is_moving: bool, speed: float, delta: float) -> void:
+	var blend := 1.0 if is_moving else 0.0
+	var swing_speed := 9.0 if speed >= RUN_SPEED else 6.0
+	var swing := sin(animation_clock * swing_speed) * 0.62 * blend
+	var arm_swing := swing * 0.8
+	if left_leg_pivot != null:
+		left_leg_pivot.rotation.x = lerp_angle(left_leg_pivot.rotation.x, swing, delta * 12.0)
+		right_leg_pivot.rotation.x = lerp_angle(right_leg_pivot.rotation.x, -swing, delta * 12.0)
+		left_arm_pivot.rotation.x = lerp_angle(left_arm_pivot.rotation.x, -arm_swing, delta * 12.0)
+		right_arm_pivot.rotation.x = lerp_angle(right_arm_pivot.rotation.x, arm_swing, delta * 12.0)
+		if not is_moving:
+			visual_root.position.y = lerp(visual_root.position.y, 0.0, delta * 10.0)
+		else:
+			visual_root.position.y = lerp(visual_root.position.y, abs(sin(animation_clock * swing_speed * 2.0)) * 0.045, delta * 10.0)
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -120,6 +162,34 @@ func _add_button(layer: CanvasLayer, label: String, action: String, offset: Vect
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+
+
+func _add_limb_capsule(parent: Node3D, pos: Vector3, radius: float, height: float, material: Material) -> void:
+	var item := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	item.mesh = mesh
+	item.material_override = material
+	item.position = pos
+	parent.add_child(item)
+
+func _add_limb_sphere(parent: Node3D, pos: Vector3, scale_value: Vector3, material: Material) -> void:
+	var item := MeshInstance3D.new()
+	item.mesh = SphereMesh.new()
+	item.scale = scale_value
+	item.material_override = material
+	item.position = pos
+	parent.add_child(item)
+
+func _add_limb_box(parent: Node3D, pos: Vector3, size_value: Vector3, material: Material) -> void:
+	var item := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size_value
+	item.mesh = mesh
+	item.material_override = material
+	item.position = pos
+	parent.add_child(item)
 
 func _add_capsule(pos: Vector3, radius: float, height: float, material: Material) -> void:
 	var item := MeshInstance3D.new()
