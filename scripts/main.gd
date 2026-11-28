@@ -1,11 +1,13 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const NPC_SCRIPT = preload("res://scripts/npc.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_build_city()
 	_spawn_player()
+	_spawn_npcs()
 
 func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
@@ -92,3 +94,18 @@ func _mat(color: Color) -> StandardMaterial3D:
 	material.albedo_color = color
 	material.roughness = 0.82
 	return material
+
+func _spawn_npcs() -> void:
+	var positions := [
+		Vector3(10.0, 0.0, 8.0),
+		Vector3(-10.0, 0.0, -8.0),
+		Vector3(22.0, 0.0, 12.0),
+		Vector3(-22.0, 0.0, -12.0),
+		Vector3(8.0, 0.0, -24.0)
+	]
+	for i in range(positions.size()):
+		var npc := CharacterBody3D.new()
+		npc.set_script(NPC_SCRIPT)
+		npc.name = "Pedestrian_%02d" % i
+		npc.position = positions[i]
+		add_child(npc)
