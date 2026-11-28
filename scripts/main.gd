@@ -33,6 +33,15 @@ func _build_environment() -> void:
 	ground.position.y = -0.12
 	add_child(ground)
 
+	var floor_body := StaticBody3D.new()
+	floor_body.position.y = -0.2
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(180.0, 0.2, 180.0)
+	floor_collision.shape = floor_shape
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
+
 func _build_city() -> void:
 	var road_mat := _mat(Color(0.075, 0.085, 0.10))
 	var road := MeshInstance3D.new()
