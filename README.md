@@ -12,8 +12,9 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 - Five wandering pedestrian NPCs
 - Four visual traffic cars following road routes
 - Three separate drivable cars with basic acceleration, steering, reverse, and exit controls
-- Three sequential mission checkpoints and objective HUD
-- Top-down live minimap
+- Three named city-tour mission checkpoints and objective HUD
+- Top-down live minimap with player position marker
+- Optional low-graphics mode that hides pedestrian and traffic visuals and saves the setting
 - Title screen, pause menu, health display, save/load, and heal option
 - Save files preserve player position, health, and mission progress
 
@@ -24,4 +25,4 @@ A mobile-first, low-poly 3D open-world game prototype made with Godot 4.8 and GD
 4. Open the project and press Play.
 
 ## Important development status
-This is still an early playable prototype, not a finished GTA-scale game. The player, NPCs, and cars use procedural low-poly placeholder models. The map is a compact generated city rather than a detailed GTA V-sized world. Traffic AI, advanced missions, combat, sound/music, polished animations, graphics settings, and Android APK export/testing still need development. The project has not been runtime-tested on Android, and no APK is included yet.
+This is still an early playable prototype, not a finished GTA-scale game. The player, NPCs, and cars use procedural low-poly placeholder models. The map is a compact generated city rather than a detailed GTA V-sized world. Traffic AI, advanced missions, combat, sound/music, polished character models and animations, and Android APK export/testing still need development. The project has not been runtime-tested on Android, and no APK is included yet.
