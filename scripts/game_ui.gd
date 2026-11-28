@@ -211,6 +211,8 @@ func _load_game() -> void:
 		return
 	var parsed = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) == TYPE_DICTIONARY and parsed.has("player_position"):
+		if is_instance_valid(player.get("current_vehicle")):
+			player.get("current_vehicle").call("exit_driver")
 		var p: Array = parsed["player_position"]
 		if p.size() == 3:
 			player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
