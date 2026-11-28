@@ -1,18 +1,29 @@
 extends Node3D
 
-@export var route_radius := 22.0
-@export var route_speed := 3.2
-@export var route_offset := 0.0
-var route_angle := 0.0
+@export var route_speed := 5.0
+@export var lane_offset := -3.0
+@export var vertical_route := false
+@export var start_offset := -60.0
+var travel := 0.0
 
 func _ready() -> void:
-	route_angle = route_offset
+	travel = start_offset
 	_build_vehicle()
+	_update_position()
 
 func _process(delta: float) -> void:
-	route_angle = fposmod(route_angle + route_speed * delta / route_radius, TAU)
-	position = Vector3(cos(route_angle) * route_radius, 0.0, sin(route_angle) * route_radius)
-	rotation.y = -route_angle - PI * 0.5
+	travel += route_speed * delta
+	if travel > 80.0:
+		travel = -80.0
+	_update_position()
+
+func _update_position() -> void:
+	if vertical_route:
+		position = Vector3(lane_offset, 0.0, travel)
+		rotation.y = 0.0 if route_speed >= 0.0 else PI
+	else:
+		position = Vector3(travel, 0.0, lane_offset)
+		rotation.y = PI * 0.5 if route_speed >= 0.0 else -PI * 0.5
 
 func _build_vehicle() -> void:
 	var body := MeshInstance3D.new()
