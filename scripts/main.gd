@@ -202,7 +202,7 @@ func _spawn_traffic() -> void:
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.set("vertical_route", i >= 2)
 		vehicle.set("lane_offset", -3.0 if i % 2 == 0 else 3.0)
-		vehicle.set("start_offset", -55.0 + float(i % 2) * 55.0)
+		vehicle.set("start_offset", -150.0 + float(i % 2) * 100.0)
 		add_child(vehicle)
 
 func _spawn_mission() -> void:
@@ -253,7 +253,7 @@ func _build_street_lights() -> void:
 
 func _spawn_driveable_cars() -> void:
 	var car_positions := [
-		Vector3(-13.0, 0.0, 8.0),
+		Vector3(-3.0, 0.0, 8.0),
 		Vector3(14.0, 0.0, -8.0),
 		Vector3(8.0, 0.0, 14.0)
 	]
