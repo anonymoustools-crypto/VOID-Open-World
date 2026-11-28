@@ -7,6 +7,7 @@ extends Node3D
 var travel := 0.0
 
 func _ready() -> void:
+	add_to_group("optional_world_fx")
 	travel = start_offset
 	_build_vehicle()
 	_update_position()
