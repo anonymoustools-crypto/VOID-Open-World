@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const NPC_SCRIPT = preload("res://scripts/npc.gd")
 const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 const MISSION_SCRIPT = preload("res://scripts/mission_manager.gd")
+const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -12,6 +13,7 @@ func _ready() -> void:
 	_spawn_npcs()
 	_spawn_traffic()
 	_spawn_mission()
+	_spawn_game_ui()
 
 func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
@@ -205,3 +207,10 @@ func _spawn_mission() -> void:
 	manager.name = "MissionManager"
 	add_child(manager)
 	manager.set_player(get_node("Player"))
+
+func _spawn_game_ui() -> void:
+	var game_ui := CanvasLayer.new()
+	game_ui.set_script(GAME_UI_SCRIPT)
+	game_ui.name = "GameUI"
+	add_child(game_ui)
+	game_ui.set_player(get_node("Player"))
