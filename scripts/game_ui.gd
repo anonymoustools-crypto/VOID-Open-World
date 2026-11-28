@@ -130,8 +130,8 @@ func _build_minimap() -> void:
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
 	title_panel.set_anchors_preset(Control.PRESET_CENTER)
-	title_panel.position = Vector2(-190, -170)
-	title_panel.custom_minimum_size = Vector2(380, 340)
+	title_panel.position = Vector2(-210, -190)
+	title_panel.custom_minimum_size = Vector2(420, 380)
 	add_child(title_panel)
 	var box := VBoxContainer.new()
 	title_panel.add_child(box)
@@ -144,6 +144,12 @@ func _build_title_panel() -> void:
 	subtitle.text = "COASTAL CITY • FREE ROAM"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(subtitle)
+	var controls := Label.new()
+	controls.text = "MOBILE: LEFT PAD MOVE • SWIPE RIGHT TO LOOK\nRUN / JUMP / ENTER BUTTONS\nPC: WASD MOVE • SHIFT RUN • SPACE JUMP • E DRIVE"
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.add_theme_font_size_override("font_size", 14)
+	box.add_child(controls)
 	_add_menu_button(box, "START GAME", _start_game)
 	_add_menu_button(box, "TOGGLE LOW GRAPHICS", _toggle_low_graphics)
 	_add_menu_button(box, "QUIT", _quit_game)
