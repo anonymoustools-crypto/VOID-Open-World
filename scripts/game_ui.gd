@@ -6,10 +6,12 @@ var pause_panel: PanelContainer
 var paused := true
 var title_panel: PanelContainer
 var in_title := true
+var minimap_camera: Camera3D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud()
+	_build_minimap()
 	_build_title_panel()
 	_build_pause_panel()
 	get_tree().paused = true
@@ -19,6 +21,8 @@ func set_player(value: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
+		if minimap_camera != null:
+			minimap_camera.global_position = player.global_position + Vector3(0.0, 95.0, 0.0)
 		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM")]
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,6 +44,32 @@ func _build_hud() -> void:
 	pause_button.pressed.connect(_toggle_pause)
 	add_child(pause_button)
 
+
+
+func _build_minimap() -> void:
+	var container := SubViewportContainer.new()
+	container.anchor_left = 1.0
+	container.anchor_right = 1.0
+	container.anchor_top = 0.0
+	container.anchor_bottom = 0.0
+	container.position = Vector2(-202.0, 68.0)
+	container.custom_minimum_size = Vector2(180.0, 180.0)
+	container.stretch = true
+	add_child(container)
+	var view := SubViewport.new()
+	view.size = Vector2i(180, 180)
+	view.transparent_bg = false
+	view.world_3d = get_viewport().world_3d
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(view)
+	minimap_camera = Camera3D.new()
+	minimap_camera.position = Vector3(0.0, 95.0, 0.0)
+	minimap_camera.rotation.x = -PI * 0.5
+	minimap_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	minimap_camera.size = 115.0
+	minimap_camera.far = 250.0
+	minimap_camera.current = true
+	view.add_child(minimap_camera)
 
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
