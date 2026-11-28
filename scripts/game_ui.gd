@@ -15,7 +15,7 @@ func set_player(value: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
-		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.health), "PAUSED" if paused else "FREE ROAM"]
+		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "PAUSED" if paused else "FREE ROAM"]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -70,7 +70,7 @@ func _toggle_pause() -> void:
 func _save_game() -> void:
 	if not is_instance_valid(player):
 		return
-	var data := {"player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "health": player.health}
+	var data := {"player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "health": player.get("health")}
 	var file := FileAccess.open("user://void_save.json", FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
@@ -89,10 +89,10 @@ func _load_game() -> void:
 		if p.size() == 3:
 			player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 			player.velocity = Vector3.ZERO
-		player.health = float(parsed.get("health", 100.0))
+		player.set("health", float(parsed.get("health", 100.0)))
 		status_label.text = "GAME LOADED"
 
 func _heal_player() -> void:
 	if is_instance_valid(player):
-		player.health = 100.0
+		player.set("health", 100.0)
 		status_label.text = "HEALTH RESTORED"
