@@ -7,6 +7,23 @@ const DRIVEABLE_CAR_SCRIPT = preload("res://scripts/driveable_car.gd")
 const MISSION_SCRIPT = preload("res://scripts/mission_manager.gd")
 const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 
+var sun_light: DirectionalLight3D
+var environment_resource: Environment
+var sky_material: ProceduralSkyMaterial
+var day_clock := PI * 0.5
+
+func _process(delta: float) -> void:
+	day_clock = fmod(day_clock + delta * 0.01, TAU)
+	var daylight := 0.5 + 0.5 * sin(day_clock)
+	if sun_light != null:
+		sun_light.rotation_degrees.x = -35.0 - daylight * 35.0
+		sun_light.light_energy = 0.08 + daylight * 0.92
+	if environment_resource != null:
+		environment_resource.ambient_light_energy = 0.2 + daylight * 0.6
+	if sky_material != null:
+		sky_material.sky_top_color = Color(0.025, 0.045, 0.12).lerp(Color(0.15, 0.38, 0.68), daylight)
+		sky_material.sky_horizon_color = Color(0.08, 0.10, 0.16).lerp(Color(0.70, 0.80, 0.90), daylight)
+
 func _ready() -> void:
 	_build_environment()
 	_build_world_bounds()
@@ -21,21 +38,22 @@ func _ready() -> void:
 	_spawn_game_ui()
 
 func _build_environment() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_energy = 1.0
-	sun.shadow_enabled = false
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	sun_light.light_energy = 1.0
+	sun_light.shadow_enabled = false
+	add_child(sun_light)
 
 	var world := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = Sky.new()
-	environment.sky.sky_material = ProceduralSkyMaterial.new()
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.58, 0.65, 0.72)
-	environment.ambient_light_energy = 0.8
-	world.environment = environment
+	environment_resource = Environment.new()
+	environment_resource.background_mode = Environment.BG_SKY
+	sky_material = ProceduralSkyMaterial.new()
+	environment_resource.sky = Sky.new()
+	environment_resource.sky.sky_material = sky_material
+	environment_resource.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment_resource.ambient_light_color = Color(0.58, 0.65, 0.72)
+	environment_resource.ambient_light_energy = 0.8
+	world.environment = environment_resource
 	add_child(world)
 
 	var ground := MeshInstance3D.new()
