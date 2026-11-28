@@ -8,6 +8,7 @@ var paused := true
 var title_panel: PanelContainer
 var in_title := true
 var minimap_camera: Camera3D
+var objective_dot: ColorRect
 var vehicle_prompt: Label
 var low_graphics := false
 
@@ -30,6 +31,7 @@ func _process(_delta: float) -> void:
 		health_bar.value = clampf(float(player.get("health")), 0.0, 100.0)
 		status_label.text = "VOID CITY | HP %d | %s%s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM"), " | LOW GFX" if low_graphics else ""]
 		_update_vehicle_prompt()
+		_update_minimap_objective()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -136,6 +138,28 @@ func _build_minimap() -> void:
 	player_dot.set_anchors_preset(Control.PRESET_CENTER)
 	player_dot.position = Vector2(-4.5, -4.5)
 	container.add_child(player_dot)
+	objective_dot = ColorRect.new()
+	objective_dot.color = Color(1.0, 0.82, 0.12)
+	objective_dot.custom_minimum_size = Vector2(8.0, 8.0)
+	objective_dot.set_anchors_preset(Control.PRESET_CENTER)
+	objective_dot.position = Vector2(-4.0, -4.0)
+	container.add_child(objective_dot)
+
+func _update_minimap_objective() -> void:
+	var mission := get_parent().get_node_or_null("MissionManager")
+	if mission == null:
+		objective_dot.visible = false
+		return
+	var step := int(mission.get("current_objective"))
+	var targets: Array = mission.get("objectives")
+	if step >= targets.size():
+		objective_dot.visible = false
+		return
+	var offset: Vector3 = targets[step] - player.global_position
+	var pixels_per_unit := 180.0 / 115.0
+	var marker_offset := Vector2(offset.x * pixels_per_unit, -offset.z * pixels_per_unit)
+	objective_dot.position = marker_offset - Vector2(4.0, 4.0)
+	objective_dot.visible = abs(marker_offset.x) < 90.0 and abs(marker_offset.y) < 90.0
 
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
