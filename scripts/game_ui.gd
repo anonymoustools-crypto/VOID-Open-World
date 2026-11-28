@@ -7,6 +7,8 @@ var paused := true
 var title_panel: PanelContainer
 var in_title := true
 var minimap_camera: Camera3D
+var vehicle_prompt: Label
+var low_graphics := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -24,6 +26,7 @@ func _process(_delta: float) -> void:
 		if minimap_camera != null:
 			minimap_camera.global_position = player.global_position + Vector3(0.0, 95.0, 0.0)
 		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM")]
+		_update_vehicle_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -35,6 +38,11 @@ func _build_hud() -> void:
 	status_label.add_theme_font_size_override("font_size", 18)
 	status_label.add_theme_color_override("font_color", Color.WHITE)
 	add_child(status_label)
+	vehicle_prompt = Label.new()
+	vehicle_prompt.position = Vector2(18, 82)
+	vehicle_prompt.add_theme_font_size_override("font_size", 16)
+	vehicle_prompt.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	add_child(vehicle_prompt)
 	var pause_button := Button.new()
 	pause_button.text = "Ⅱ"
 	pause_button.position = Vector2(-76, 18)
@@ -45,6 +53,27 @@ func _build_hud() -> void:
 	add_child(pause_button)
 
 
+
+
+func _update_vehicle_prompt() -> void:
+	if is_instance_valid(player.get("current_vehicle")):
+		vehicle_prompt.text = "E / EXIT: LEAVE VEHICLE"
+		return
+	var close_car := false
+	for car in get_tree().get_nodes_in_group("driveable_cars"):
+		if is_instance_valid(car) and player.global_position.distance_to(car.global_position) < 5.0:
+			close_car = true
+			break
+	vehicle_prompt.text = "E / ENTER: DRIVE" if close_car else ""
+
+func _toggle_low_graphics() -> void:
+	low_graphics = not low_graphics
+	for item in get_tree().get_nodes_in_group("optional_world_fx"):
+		if is_instance_valid(item):
+			item.visible = not low_graphics
+			item.set_process(not low_graphics)
+			item.set_physics_process(not low_graphics)
+	status_label.text = "LOW GRAPHICS ON" if low_graphics else "NORMAL GRAPHICS ON"
 
 func _build_minimap() -> void:
 	var container := SubViewportContainer.new()
@@ -70,6 +99,12 @@ func _build_minimap() -> void:
 	minimap_camera.far = 250.0
 	minimap_camera.current = true
 	view.add_child(minimap_camera)
+	var player_dot := ColorRect.new()
+	player_dot.color = Color(1.0, 0.22, 0.12)
+	player_dot.custom_minimum_size = Vector2(9.0, 9.0)
+	player_dot.set_anchors_preset(Control.PRESET_CENTER)
+	player_dot.position = Vector2(-4.5, -4.5)
+	container.add_child(player_dot)
 
 func _build_title_panel() -> void:
 	title_panel = PanelContainer.new()
@@ -89,6 +124,7 @@ func _build_title_panel() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(subtitle)
 	_add_menu_button(box, "START GAME", _start_game)
+	_add_menu_button(box, "TOGGLE LOW GRAPHICS", _toggle_low_graphics)
 	_add_menu_button(box, "QUIT", _quit_game)
 
 func _start_game() -> void:
@@ -117,6 +153,7 @@ func _build_pause_panel() -> void:
 	_add_menu_button(box, "SAVE GAME", _save_game)
 	_add_menu_button(box, "LOAD GAME", _load_game)
 	_add_menu_button(box, "HEAL PLAYER", _heal_player)
+	_add_menu_button(box, "TOGGLE LOW GRAPHICS", _toggle_low_graphics)
 	pause_panel.visible = false
 
 func _add_menu_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
