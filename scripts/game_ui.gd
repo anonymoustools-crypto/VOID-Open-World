@@ -3,12 +3,16 @@ extends CanvasLayer
 var player: CharacterBody3D
 var status_label: Label
 var pause_panel: PanelContainer
-var paused := false
+var paused := true
+var title_panel: PanelContainer
+var in_title := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud()
+	_build_title_panel()
 	_build_pause_panel()
+	get_tree().paused = true
 
 func set_player(value: CharacterBody3D) -> void:
 	player = value
@@ -35,6 +39,36 @@ func _build_hud() -> void:
 	pause_button.custom_minimum_size = Vector2(58, 48)
 	pause_button.pressed.connect(_toggle_pause)
 	add_child(pause_button)
+
+
+func _build_title_panel() -> void:
+	title_panel = PanelContainer.new()
+	title_panel.set_anchors_preset(Control.PRESET_CENTER)
+	title_panel.position = Vector2(-190, -170)
+	title_panel.custom_minimum_size = Vector2(380, 340)
+	add_child(title_panel)
+	var box := VBoxContainer.new()
+	title_panel.add_child(box)
+	var title := Label.new()
+	title.text = "VOID\nOPEN WORLD"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	box.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "COASTAL CITY • FREE ROAM"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(subtitle)
+	_add_menu_button(box, "START GAME", _start_game)
+	_add_menu_button(box, "QUIT", _quit_game)
+
+func _start_game() -> void:
+	in_title = false
+	paused = false
+	title_panel.visible = false
+	get_tree().paused = false
+
+func _quit_game() -> void:
+	get_tree().quit()
 
 func _build_pause_panel() -> void:
 	pause_panel = PanelContainer.new()
@@ -63,9 +97,11 @@ func _add_menu_button(parent: VBoxContainer, caption: String, callback: Callable
 	parent.add_child(button)
 
 func _toggle_pause() -> void:
+	if in_title:
+		return
 	paused = not paused
 	get_tree().paused = paused
-	pause_panel.visible = paused
+	pause_panel.visible = paused and not in_title
 
 func _save_game() -> void:
 	if not is_instance_valid(player):
