@@ -9,6 +9,7 @@ const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 
 func _ready() -> void:
 	_build_environment()
+	_build_world_bounds()
 	_build_city()
 	_build_landmarks()
 	_build_street_lights()
@@ -317,3 +318,20 @@ func _build_landmarks() -> void:
 			post.position = Vector3(218.0 + side * 3.0, -0.65, -18.0 + float(i) * 6.0)
 			post.material_override = _mat(Color(0.30, 0.20, 0.12))
 			add_child(post)
+
+func _build_world_bounds() -> void:
+	var bounds := [
+		[Vector3(-259.0, 5.0, 0.0), Vector3(2.0, 10.0, 520.0)],
+		[Vector3(259.0, 5.0, 0.0), Vector3(2.0, 10.0, 520.0)],
+		[Vector3(0.0, 5.0, -259.0), Vector3(520.0, 10.0, 2.0)],
+		[Vector3(0.0, 5.0, 259.0), Vector3(520.0, 10.0, 2.0)]
+	]
+	for boundary in bounds:
+		var wall := StaticBody3D.new()
+		wall.position = boundary[0]
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = boundary[1]
+		collision.shape = shape
+		wall.add_child(collision)
+		add_child(wall)
