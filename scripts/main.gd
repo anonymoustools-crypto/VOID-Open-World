@@ -267,7 +267,7 @@ func _spawn_driveable_cars() -> void:
 func _build_landmarks() -> void:
 	# Small low-poly service station in the western district.
 	var station := StaticBody3D.new()
-	station.position = Vector3(-72.0, 0.0, -72.0)
+	station.position = Vector3(-14.0, 0.0, -14.0)
 	var shop := MeshInstance3D.new()
 	var shop_mesh := BoxMesh.new()
 	shop_mesh.size = Vector3(13.0, 4.0, 9.0)
@@ -287,11 +287,11 @@ func _build_landmarks() -> void:
 	var canopy_mesh := BoxMesh.new()
 	canopy_mesh.size = Vector3(18.0, 0.45, 10.0)
 	canopy.mesh = canopy_mesh
-	canopy.position = Vector3(-72.0, 4.2, -58.0)
+	canopy.position = Vector3(-14.0, 4.2, -2.0)
 	canopy.material_override = _mat(Color(0.78, 0.16, 0.12))
 	add_child(canopy)
-	for x in [-79.0, -65.0]:
-		for z in [-61.0, -55.0]:
+	for x in [-21.0, -7.0]:
+		for z in [-5.0, 1.0]:
 			var support := MeshInstance3D.new()
 			var support_mesh := BoxMesh.new()
 			support_mesh.size = Vector3(0.35, 4.0, 0.35)
