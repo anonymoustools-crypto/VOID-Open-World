@@ -8,6 +8,7 @@ var objectives: Array[Vector3] = [
 	Vector3(-48.0, 0.0, 48.0)
 ]
 var current_objective := 0
+var objective_names: Array[String] = ["Visit downtown plaza", "Reach the north avenue", "Explore the park district"]
 var player: Node3D
 var marker: MeshInstance3D
 var hud_label: Label
@@ -54,6 +55,6 @@ func _create_hud() -> void:
 
 func _update_hud() -> void:
 	if current_objective >= objectives.size():
-		hud_label.text = "MISSION COMPLETE!"
+		hud_label.text = "CITY TOUR COMPLETE!"
 	else:
-		hud_label.text = "OBJECTIVE %d/%d  •  Reach the yellow marker" % [current_objective + 1, objectives.size()]
+		hud_label.text = "OBJECTIVE %d/%d  •  %s" % [current_objective + 1, objectives.size(), objective_names[current_objective]]
