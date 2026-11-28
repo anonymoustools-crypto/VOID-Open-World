@@ -54,6 +54,7 @@ func _create_hud() -> void:
 	layer.add_child(hud_label)
 
 func _update_hud() -> void:
+	marker.visible = current_objective < objectives.size()
 	if current_objective >= objectives.size():
 		hud_label.text = "CITY TOUR COMPLETE!"
 	else:
