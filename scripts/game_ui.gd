@@ -17,6 +17,7 @@ func _ready() -> void:
 	_build_title_panel()
 	_build_pause_panel()
 	get_tree().paused = true
+	_load_graphics_setting()
 
 func set_player(value: CharacterBody3D) -> void:
 	player = value
@@ -66,11 +67,31 @@ func _update_vehicle_prompt() -> void:
 			break
 	vehicle_prompt.text = "E / ENTER: DRIVE" if close_car else ""
 
-func _toggle_low_graphics() -> void:
-	low_graphics = not low_graphics
+func _load_graphics_setting() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://settings.cfg") == OK:
+		low_graphics = bool(config.get_value("graphics", "low_graphics", false))
+	_apply_graphics_setting()
+
+func _apply_graphics_setting() -> void:
 	for item in get_tree().get_nodes_in_group("optional_world_fx"):
 		if is_instance_valid(item):
-			item.visible = not low_graphics
+			for child in item.get_children():
+				if child is VisualInstance3D:
+					child.visible = not low_graphics
+			item.set_process(not low_graphics)
+			item.set_physics_process(not low_graphics)
+
+func _toggle_low_graphics() -> void:
+	low_graphics = not low_graphics
+	var config := ConfigFile.new()
+	config.set_value("graphics", "low_graphics", low_graphics)
+	config.save("user://settings.cfg")
+	for item in get_tree().get_nodes_in_group("optional_world_fx"):
+		if is_instance_valid(item):
+			for child in item.get_children():
+				if child is VisualInstance3D:
+					child.visible = not low_graphics
 			item.set_process(not low_graphics)
 			item.set_physics_process(not low_graphics)
 	status_label.text = "LOW GRAPHICS ON" if low_graphics else "NORMAL GRAPHICS ON"
