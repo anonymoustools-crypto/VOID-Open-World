@@ -10,6 +10,7 @@ const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 func _ready() -> void:
 	_build_environment()
 	_build_city()
+	_build_landmarks()
 	_build_street_lights()
 	_spawn_player()
 	_spawn_npcs()
@@ -262,3 +263,57 @@ func _spawn_driveable_cars() -> void:
 		car.name = "PlayerCar_%02d" % i
 		car.position = car_positions[i]
 		add_child(car)
+
+func _build_landmarks() -> void:
+	# Small low-poly service station in the western district.
+	var station := StaticBody3D.new()
+	station.position = Vector3(-72.0, 0.0, -72.0)
+	var shop := MeshInstance3D.new()
+	var shop_mesh := BoxMesh.new()
+	shop_mesh.size = Vector3(13.0, 4.0, 9.0)
+	shop.mesh = shop_mesh
+	shop.position = Vector3(0.0, 2.0, 0.0)
+	shop.material_override = _mat(Color(0.68, 0.62, 0.48))
+	station.add_child(shop)
+	var shop_collision := CollisionShape3D.new()
+	var shop_shape := BoxShape3D.new()
+	shop_shape.size = shop_mesh.size
+	shop_collision.shape = shop_shape
+	shop_collision.position = shop.position
+	station.add_child(shop_collision)
+	add_child(station)
+
+	var canopy := MeshInstance3D.new()
+	var canopy_mesh := BoxMesh.new()
+	canopy_mesh.size = Vector3(18.0, 0.45, 10.0)
+	canopy.mesh = canopy_mesh
+	canopy.position = Vector3(-72.0, 4.2, -58.0)
+	canopy.material_override = _mat(Color(0.78, 0.16, 0.12))
+	add_child(canopy)
+	for x in [-79.0, -65.0]:
+		for z in [-61.0, -55.0]:
+			var support := MeshInstance3D.new()
+			var support_mesh := BoxMesh.new()
+			support_mesh.size = Vector3(0.35, 4.0, 0.35)
+			support.mesh = support_mesh
+			support.position = Vector3(x, 2.0, z)
+			support.material_override = _mat(Color(0.65, 0.65, 0.62))
+			add_child(support)
+
+	# A simple wooden pier reaches from the beach toward the water.
+	var pier := MeshInstance3D.new()
+	var pier_mesh := BoxMesh.new()
+	pier_mesh.size = Vector3(7.0, 0.45, 42.0)
+	pier.mesh = pier_mesh
+	pier.position = Vector3(218.0, 0.15, 0.0)
+	pier.material_override = _mat(Color(0.38, 0.25, 0.14))
+	add_child(pier)
+	for side in [-1.0, 1.0]:
+		for i in range(7):
+			var post := MeshInstance3D.new()
+			var post_mesh := BoxMesh.new()
+			post_mesh.size = Vector3(0.35, 2.0, 0.35)
+			post.mesh = post_mesh
+			post.position = Vector3(218.0 + side * 3.0, -0.65, -18.0 + float(i) * 6.0)
+			post.material_override = _mat(Color(0.30, 0.20, 0.12))
+			add_child(post)
