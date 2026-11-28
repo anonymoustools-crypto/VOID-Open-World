@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var player: CharacterBody3D
 var status_label: Label
+var health_bar: ProgressBar
 var pause_panel: PanelContainer
 var paused := true
 var title_panel: PanelContainer
@@ -26,6 +27,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		if minimap_camera != null:
 			minimap_camera.global_position = player.global_position + Vector3(0.0, 95.0, 0.0)
+		health_bar.value = clampf(float(player.get("health")), 0.0, 100.0)
 		status_label.text = "VOID CITY | HP %d | %s%s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM"), " | LOW GFX" if low_graphics else ""]
 		_update_vehicle_prompt()
 
@@ -34,6 +36,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_pause()
 
 func _build_hud() -> void:
+	health_bar = ProgressBar.new()
+	health_bar.position = Vector2(18, 34)
+	health_bar.custom_minimum_size = Vector2(190, 12)
+	health_bar.min_value = 0.0
+	health_bar.max_value = 100.0
+	health_bar.value = 100.0
+	health_bar.show_percentage = false
+	add_child(health_bar)
 	status_label = Label.new()
 	status_label.position = Vector2(18, 54)
 	status_label.add_theme_font_size_override("font_size", 18)
