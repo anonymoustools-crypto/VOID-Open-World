@@ -15,7 +15,7 @@ func set_player(value: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
-		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "PAUSED" if paused else "FREE ROAM"]
+		status_label.text = "VOID CITY   |   HEALTH %d   |   %s" % [int(player.get("health")), "DRIVING" if is_instance_valid(player.get("current_vehicle")) else ("PAUSED" if paused else "FREE ROAM")]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
