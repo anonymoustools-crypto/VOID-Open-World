@@ -136,7 +136,9 @@ func _toggle_pause() -> void:
 func _save_game() -> void:
 	if not is_instance_valid(player):
 		return
-	var data := {"player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "health": player.get("health")}
+	var mission := get_parent().get_node_or_null("MissionManager")
+	var mission_step := int(mission.get("current_objective")) if mission != null else 0
+	var data := {"player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "health": player.get("health"), "mission_step": mission_step}
 	var file := FileAccess.open("user://void_save.json", FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
@@ -156,6 +158,10 @@ func _load_game() -> void:
 			player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 			player.velocity = Vector3.ZERO
 		player.set("health", float(parsed.get("health", 100.0)))
+		var mission := get_parent().get_node_or_null("MissionManager")
+		if mission != null:
+			mission.set("current_objective", clampi(int(parsed.get("mission_step", 0)), 0, 3))
+			mission.call("_update_hud")
 		status_label.text = "GAME LOADED"
 
 func _heal_player() -> void:
