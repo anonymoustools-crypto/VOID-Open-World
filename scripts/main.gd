@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const NPC_SCRIPT = preload("res://scripts/npc.gd")
 const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
+const DRIVEABLE_CAR_SCRIPT = preload("res://scripts/driveable_car.gd")
 const MISSION_SCRIPT = preload("res://scripts/mission_manager.gd")
 const GAME_UI_SCRIPT = preload("res://scripts/game_ui.gd")
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_npcs()
 	_spawn_traffic()
+	_spawn_driveable_cars()
 	_spawn_mission()
 	_spawn_game_ui()
 
@@ -247,3 +249,16 @@ func _build_street_lights() -> void:
 			bulb.position = arm.position + Vector3(-side * 0.55, -0.12, 0.0)
 			bulb.material_override = lamp_material
 			add_child(bulb)
+
+func _spawn_driveable_cars() -> void:
+	var car_positions := [
+		Vector3(-13.0, 0.0, 8.0),
+		Vector3(14.0, 0.0, -8.0),
+		Vector3(8.0, 0.0, 14.0)
+	]
+	for i in range(car_positions.size()):
+		var car := CharacterBody3D.new()
+		car.set_script(DRIVEABLE_CAR_SCRIPT)
+		car.name = "PlayerCar_%02d" % i
+		car.position = car_positions[i]
+		add_child(car)
