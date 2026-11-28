@@ -2,12 +2,16 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const NPC_SCRIPT = preload("res://scripts/npc.gd")
+const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
+const MISSION_SCRIPT = preload("res://scripts/mission_manager.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_build_city()
 	_spawn_player()
 	_spawn_npcs()
+	_spawn_traffic()
+	_spawn_mission()
 
 func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
@@ -109,3 +113,19 @@ func _spawn_npcs() -> void:
 		npc.name = "Pedestrian_%02d" % i
 		npc.position = positions[i]
 		add_child(npc)
+
+func _spawn_traffic() -> void:
+	for i in range(4):
+		var vehicle := Node3D.new()
+		vehicle.set_script(VEHICLE_SCRIPT)
+		vehicle.name = "TrafficVehicle_%02d" % i
+		vehicle.set("route_radius", 22.0 + float(i) * 4.0)
+		vehicle.set("route_offset", float(i) * PI * 0.5)
+		add_child(vehicle)
+
+func _spawn_mission() -> void:
+	var manager := Node.new()
+	manager.set_script(MISSION_SCRIPT)
+	manager.name = "MissionManager"
+	add_child(manager)
+	manager.set_player(get_node("Player"))
