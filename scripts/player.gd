@@ -4,6 +4,7 @@ const MOVE_SPEED := 5.0
 const RUN_SPEED := 8.0
 const JUMP_VELOCITY := 5.2
 const GRAVITY := 18.0
+var health := 100.0
 
 var camera_pivot: Node3D
 var visual_root: Node3D
