@@ -14,8 +14,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	travel += route_speed * delta
-	if travel > 80.0:
-		travel = -80.0
+	if travel > 200.0:
+		travel = -200.0
 	_update_position()
 
 func _update_position() -> void:
