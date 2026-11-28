@@ -47,7 +47,7 @@ func _create_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud_label = Label.new()
-	hud_label.position = Vector2(18.0, 18.0)
+	hud_label.position = Vector2(18.0, 112.0)
 	hud_label.add_theme_font_size_override("font_size", 22)
 	hud_label.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(hud_label)
